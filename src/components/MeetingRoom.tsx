@@ -250,7 +250,7 @@ export default function MeetingRoom({ meetingId }: { meetingId: string }) {
             >
               🎨 Солих
             </button>
-            {isStarted && !me.arrivedAt && (
+            {!me.arrivedAt && (
               <button onClick={handleArrived}
                 className="px-4 py-2 rounded-xl bg-emerald-500 text-white font-bold text-sm shadow hover:shadow-md hover:scale-105 transition-all whitespace-nowrap">
                 ✅ Би ирлээ!
@@ -317,6 +317,23 @@ export default function MeetingRoom({ meetingId }: { meetingId: string }) {
             </div>
           </div>
           <span className="text-slate-300 group-hover:text-violet-500 group-hover:translate-x-1 transition-all text-lg">→</span>
+        </Link>
+
+        {/* ── Games link ── */}
+        <Link
+          href={`/meeting/${meetingId}/games`}
+          className="flex items-center justify-between w-full bg-gradient-to-r from-emerald-500/10 to-teal-500/10 hover:from-emerald-500/20 hover:to-teal-500/20 border border-emerald-300/40 hover:border-emerald-400/60 rounded-2xl px-5 py-4 transition-all duration-200 group"
+        >
+          <div className="flex items-center gap-3">
+            <span className="text-2xl">🎮</span>
+            <div>
+              <p className="font-extrabold text-slate-700 group-hover:text-emerald-700 transition-colors">
+                Marmot Dash
+              </p>
+              <p className="text-xs text-slate-400">Хурлыг хүлээж байхдаа тоглоцгооё!</p>
+            </div>
+          </div>
+          <span className="text-slate-300 group-hover:text-emerald-500 group-hover:translate-x-1 transition-all text-lg">→</span>
         </Link>
 
         {/* ── Footer ── */}
