@@ -8,11 +8,12 @@ interface Props {
   participants: Participant[];
   scheduledAt: number;
   now: number;
+  endedAt?: number;
 }
 
-export default function PenaltyBoard({ participants, scheduledAt, now }: Props) {
+export default function PenaltyBoard({ participants, scheduledAt, now, endedAt }: Props) {
   const ranked = [...participants]
-    .map((p) => ({ ...p, penalty: calcPenalty(p, scheduledAt, now) }))
+    .map((p) => ({ ...p, penalty: calcPenalty(p, scheduledAt, now, endedAt) }))
     .filter((p) => p.penalty > 0)
     .sort((a, b) => b.penalty - a.penalty);
 

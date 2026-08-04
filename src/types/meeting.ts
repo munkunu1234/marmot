@@ -14,6 +14,15 @@ export interface Meeting {
   createdBy: string;
   pickedUserId?: string; // random picker — last picked participant userId
   pickedAt?: number;    // epoch ms — when the pick happened
+  endedAt?: number;     // epoch ms — when the meeting was ended
+}
+
+export interface GameScore {
+  userId: string;
+  name: string;
+  marmotType: string;
+  score: number;
+  savedAt: number; // epoch ms
 }
 
 export type ParticipantStatus = "waiting" | "on-time" | "late" | "arrived";
@@ -34,9 +43,12 @@ export function getParticipantStatus(
 export function calcPenalty(
   participant: Participant,
   scheduledAt: number,
-  now: number
+  now: number,
+  endedAt?: number
 ): number {
-  const arrivedAt = participant.arrivedAt ?? now;
+  // If meeting ended, the time stops at endedAt for those who haven't arrived
+  const effectiveNow = endedAt ? Math.min(now, endedAt) : now;
+  const arrivedAt = participant.arrivedAt ?? effectiveNow;
   if (arrivedAt <= scheduledAt) return 0;
   const lateMs = arrivedAt - scheduledAt;
   const lateMinutes = lateMs / 60_000;

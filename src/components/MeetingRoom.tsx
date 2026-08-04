@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { MARMOT_TYPES } from "@/lib/marmots";
-import { subscribeMeeting, joinMeeting, markArrived } from "@/lib/meetings";
+import { subscribeMeeting, joinMeeting, markArrived, endMeeting } from "@/lib/meetings";
 import { calcPenalty, getParticipantStatus, type Meeting, type Participant } from "@/types/meeting";
 import ParticipantCard from "@/components/ParticipantCard";
 import PenaltyBoard from "@/components/PenaltyBoard";
@@ -149,11 +149,17 @@ export default function MeetingRoom({ meetingId }: { meetingId: string }) {
   const scheduledAt = meeting?.scheduledAt ?? 0;
   const timeUntil = scheduledAt - now;
   const isStarted = now >= scheduledAt;
+  const isEnded = !!meeting?.endedAt;
 
   const handleArrived = useCallback(async () => {
     if (!me || me.arrivedAt) return;
     await markArrived(meetingId, userId);
   }, [me, meetingId, userId]);
+
+  const handleEndMeeting = async () => {
+    if (!confirm("Та уулзалтыг дуусгахдаа итгэлтэй байна уу? (Ирээгүй хүмүүсийн торгуулийн тоолуур зогсоно)")) return;
+    await endMeeting(meetingId);
+  };
 
   const copyLink = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -179,7 +185,7 @@ export default function MeetingRoom({ meetingId }: { meetingId: string }) {
   }
 
   const meStatus = me ? getParticipantStatus(me, scheduledAt, now) : null;
-  const myPenalty = me ? calcPenalty(me, scheduledAt, now) : 0;
+  const myPenalty = me ? calcPenalty(me, scheduledAt, now, meeting.endedAt) : 0;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50">
@@ -203,9 +209,19 @@ export default function MeetingRoom({ meetingId }: { meetingId: string }) {
         </div>
 
         {/* ── Status banner ── */}
-        {!isStarted ? (
+        {isEnded ? (
+          /* Meeting ended */
+          <div className="bg-slate-800 rounded-2xl shadow-lg p-5 text-center relative overflow-hidden">
+            <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]" />
+            <p className="text-slate-400 text-sm mb-1 relative z-10">Уулзалт дууссан</p>
+            <p className="text-3xl font-extrabold text-white tracking-tight relative z-10">
+              Торгууль царцсан 🛑
+            </p>
+            <p className="text-slate-500 text-xs mt-2 relative z-10">Эцсийн торгуулийн дүн гарлаа</p>
+          </div>
+        ) : !isStarted ? (
           /* Countdown */
-          <div className="bg-white/80 backdrop-blur rounded-2xl shadow p-5 text-center border border-amber-100">
+          <div className="bg-white/80 backdrop-blur rounded-2xl shadow p-5 text-center border border-amber-100 relative">
             <p className="text-slate-500 text-sm mb-1">Уулзалт эхлэхэд</p>
             <p className="text-5xl font-extrabold text-amber-500 tabular-nums tracking-tight">
               {formatCountdown(timeUntil)}
@@ -214,12 +230,18 @@ export default function MeetingRoom({ meetingId }: { meetingId: string }) {
           </div>
         ) : (
           /* Meeting started */
-          <div className="bg-gradient-to-r from-red-500 to-orange-500 rounded-2xl shadow-lg p-5 text-center">
+          <div className="bg-gradient-to-r from-red-500 to-orange-500 rounded-2xl shadow-lg p-5 text-center relative">
             <p className="text-white/80 text-sm mb-1">Уулзалт эхэлснээс</p>
             <p className="text-5xl font-extrabold text-white tabular-nums tracking-tight">
               {formatCountdown(now - scheduledAt)}
             </p>
-            <p className="text-white/70 text-xs mt-2">🚨 Торгуулийн тоолуур ажиллаж байна</p>
+            <p className="text-white/70 text-xs mt-2 mb-4">🚨 Торгуулийн тоолуур ажиллаж байна</p>
+            <button
+              onClick={handleEndMeeting}
+              className="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-xl text-sm font-bold transition-colors"
+            >
+              🛑 Уулзалтыг дуусгах
+            </button>
           </div>
         )}
 
@@ -300,7 +322,7 @@ export default function MeetingRoom({ meetingId }: { meetingId: string }) {
         </div>
 
         {/* ── Penalty Board ── */}
-        <PenaltyBoard participants={participants} scheduledAt={scheduledAt} now={now} />
+        <PenaltyBoard participants={participants} scheduledAt={scheduledAt} now={now} endedAt={meeting.endedAt} />
 
         {/* ── Random Picker link ── */}
         <Link

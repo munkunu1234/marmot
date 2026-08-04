@@ -9,7 +9,7 @@ import {
   serverTimestamp,
   Timestamp,
 } from "firebase/firestore";
-import type { Meeting, Participant } from "@/types/meeting";
+import type { Meeting, Participant, GameScore } from "@/types/meeting";
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -172,6 +172,21 @@ export async function pickRandomParticipant(
   }
 }
 
+export async function endMeeting(meetingId: string): Promise<void> {
+  const now = Date.now();
+  if (db) {
+    const ref = doc(db, "meetings", meetingId);
+    await updateDoc(ref, {
+      endedAt: Timestamp.fromMillis(now),
+    });
+  } else {
+    const meeting = lsGet(`meeting:${meetingId}`);
+    if (meeting) {
+      lsSet(`meeting:${meetingId}`, { ...meeting, endedAt: now });
+    }
+  }
+}
+
 export async function getMeeting(meetingId: string): Promise<Meeting | null> {
   if (db) {
     const snap = await getDoc(doc(db, "meetings", meetingId));
@@ -189,6 +204,15 @@ export async function getMeeting(meetingId: string): Promise<Meeting | null> {
           ? data.createdAt.toMillis()
           : data.createdAt,
       createdBy: data.createdBy,
+      pickedUserId: data.pickedUserId ?? undefined,
+      pickedAt:
+        data.pickedAt instanceof Timestamp
+          ? data.pickedAt.toMillis()
+          : data.pickedAt ?? undefined,
+      endedAt:
+        data.endedAt instanceof Timestamp
+          ? data.endedAt.toMillis()
+          : data.endedAt ?? undefined,
     };
   } else {
     return lsGet(`meeting:${meetingId}`);
@@ -228,6 +252,10 @@ export function subscribeMeeting(
             data.pickedAt instanceof Timestamp
               ? data.pickedAt.toMillis()
               : data.pickedAt ?? undefined,
+          endedAt:
+            data.endedAt instanceof Timestamp
+              ? data.endedAt.toMillis()
+              : data.endedAt ?? undefined,
         });
       }
     );
@@ -267,6 +295,71 @@ export function subscribeMeeting(
     };
     tick();
     const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }
+}
+
+// ─── Game Scores ─────────────────────────────────────────────────────────────
+
+/** Save or update the player's best score for this meeting */
+export async function saveGameScore(
+  meetingId: string,
+  score: GameScore
+): Promise<void> {
+  if (db) {
+    const ref = doc(db, "meetings", meetingId, "scores", score.userId);
+    const snap = await getDoc(ref);
+    // Only update if new score is higher
+    if (!snap.exists() || (snap.data()?.score ?? 0) < score.score) {
+      await setDoc(ref, {
+        ...score,
+        savedAt: serverTimestamp(),
+      });
+    }
+  } else {
+    const key = `meeting:${meetingId}:scores`;
+    const scores: GameScore[] = lsGet(key) ?? [];
+    const existing = scores.find((s) => s.userId === score.userId);
+    if (!existing || existing.score < score.score) {
+      const updated = scores.filter((s) => s.userId !== score.userId);
+      updated.push({ ...score, savedAt: Date.now() });
+      lsSet(key, updated);
+    }
+  }
+}
+
+/** Subscribe to real-time game score updates for a meeting */
+export function subscribeGameScores(
+  meetingId: string,
+  onChange: (scores: GameScore[]) => void
+): () => void {
+  if (db) {
+    return onSnapshot(
+      collection(db, "meetings", meetingId, "scores"),
+      (snap) => {
+        const scores: GameScore[] = snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            userId: d.id,
+            name: data.name,
+            marmotType: data.marmotType,
+            score: data.score,
+            savedAt:
+              data.savedAt instanceof Timestamp
+                ? data.savedAt.toMillis()
+                : data.savedAt ?? Date.now(),
+          };
+        });
+        onChange(scores.sort((a, b) => b.score - a.score));
+      }
+    );
+  } else {
+    const tick = () => {
+      const scores: GameScore[] = lsGet(`meeting:${meetingId}:scores`) ?? [];
+      onChange(scores.sort((a, b) => b.score - a.score));
+    };
+    tick();
+    const interval = setInterval(tick, 2000);
     return () => clearInterval(interval);
   }
 }
