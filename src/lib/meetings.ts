@@ -249,13 +249,13 @@ export function subscribeMeeting(
           createdBy: data.createdBy,
           pickedUserId: data.pickedUserId ?? undefined,
           pickedAt:
-            data.pickedAt instanceof Timestamp
+            data.pickedAt?.toMillis
               ? data.pickedAt.toMillis()
-              : data.pickedAt ?? undefined,
+              : typeof data.pickedAt === "number" ? data.pickedAt : undefined,
           endedAt:
-            data.endedAt instanceof Timestamp
+            data.endedAt?.toMillis
               ? data.endedAt.toMillis()
-              : data.endedAt ?? undefined,
+              : typeof data.endedAt === "number" ? data.endedAt : undefined,
         });
       }
     );
