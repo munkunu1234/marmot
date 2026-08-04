@@ -8,6 +8,7 @@ interface Props {
   participant: Participant;
   scheduledAt: number;
   now: number;
+  endedAt?: number;
   isMe: boolean;
 }
 
@@ -18,10 +19,10 @@ const STATUS_CONFIG = {
   arrived:  { label: "Ирсэн",         color: "bg-emerald-100 text-emerald-700", icon: "✅" },
 };
 
-export default function ParticipantCard({ participant, scheduledAt, now, isMe }: Props) {
+export default function ParticipantCard({ participant, scheduledAt, now, endedAt, isMe }: Props) {
   const marmot = getMarmot(participant.marmotType);
   const status = getParticipantStatus(participant, scheduledAt, now);
-  const penalty = calcPenalty(participant, scheduledAt, now);
+  const penalty = calcPenalty(participant, scheduledAt, now, endedAt);
   const cfg = STATUS_CONFIG[status];
 
   return (

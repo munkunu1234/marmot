@@ -306,6 +306,7 @@ export default function MeetingRoom({ meetingId }: { meetingId: string }) {
                   participant={p}
                   scheduledAt={scheduledAt}
                   now={now}
+                  endedAt={meeting.endedAt}
                   isMe={p.userId === userId}
                 />
               ))}
