@@ -1,6 +1,6 @@
 import { calcPenalty } from './src/types/meeting';
 
-const participant = { arrivedAt: undefined };
+const participant = { userId: "test1", name: "Test User", marmotType: "cute", joinedAt: 1785828000000, arrivedAt: undefined };
 const scheduledAt = 1785828600000;
 const endedAt = 1785830429000;
 
