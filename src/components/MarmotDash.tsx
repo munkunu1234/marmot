@@ -17,8 +17,8 @@ const MARMOT_H = 64;
 const MARMOT_X = 100;
 const GRAVITY = 0.7;
 const JUMP_VY = -15;
-const INITIAL_SPEED = 5;
-const MAX_SPEED = 14;
+const INITIAL_SPEED = 3;
+const MAX_SPEED = 10;
 
 interface Obstacle {
   x: number;
@@ -316,6 +316,15 @@ export default function MarmotDash({ meetingId, userId, name, marmotType }: Prop
   const marmot = getMarmot(marmotType);
   const myBest = leaderboard.find((s) => s.userId === userId)?.score ?? 0;
 
+  const dummyLeaderboard = [
+    { userId: "d1", name: "Болд", marmotType: "boss", score: 4500, savedAt: 0 },
+    { userId: "d2", name: "Сарнай", marmotType: "sleepy", score: 3200, savedAt: 0 },
+    { userId: "d3", name: "Тулга", marmotType: "cool", score: 2800, savedAt: 0 },
+    { userId: "d4", name: "Уянга", marmotType: "ninja", score: 2100, savedAt: 0 },
+    { userId: "d5", name: "Анар", marmotType: "clumsy", score: 1950, savedAt: 0 },
+  ];
+  const displayLeaderboard = leaderboard.length > 0 ? leaderboard : dummyLeaderboard;
+
   return (
     <div className="min-h-screen bg-[#0a0118] text-white flex flex-col">
       {/* Header */}
@@ -372,7 +381,7 @@ export default function MarmotDash({ meetingId, userId, name, marmotType }: Prop
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/60 backdrop-blur-sm">
                 <div className="text-5xl">💥</div>
                 <div className="text-center">
-                  <p className="text-3xl font-black text-white mb-1">Тэнэглэлдээ!</p>
+                  <p className="text-3xl font-black text-white mb-1">Битгий тэнэгт!</p>
                   <p className="text-white/60 text-sm">Гүйлт: <span className="text-yellow-400 font-bold text-lg">{finalScore}м</span></p>
                   {finalScore > myBest - finalScore && myBest <= finalScore && (
                     <p className="text-green-400 text-sm mt-1">🏆 Шинэ рекорд!</p>
@@ -403,14 +412,14 @@ export default function MarmotDash({ meetingId, userId, name, marmotType }: Prop
           <h2 className="font-bold text-white/80 text-sm uppercase tracking-wider flex items-center gap-2">
             <span>🏆</span> Шилдэг оноо
           </h2>
-          {leaderboard.length === 0 ? (
+          {displayLeaderboard.length === 0 ? (
             <div className="text-center py-8 text-white/30 text-sm">
               <p>Одоохондоо хоосон</p>
               <p className="mt-1">Эхний тоглогч болоорой!</p>
             </div>
           ) : (
             <div className="flex flex-col gap-2">
-              {leaderboard.slice(0, 10).map((entry, i) => {
+              {displayLeaderboard.slice(0, 10).map((entry, i) => {
                 const m = getMarmot(entry.marmotType);
                 const medals = ["🥇", "🥈", "🥉"];
                 const isMe = entry.userId === userId;

@@ -191,7 +191,7 @@ export default function SpinWheelPage({ meetingId }: Props) {
           {meeting.title}
         </p>
         <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-          🎰 Хэн хийх вэ?
+          🎰 Хүрд эргүүлэх
         </h1>
       </div>
 

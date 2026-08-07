@@ -157,8 +157,8 @@ export default function RandomPicker({
       <div className="bg-white/90 backdrop-blur rounded-2xl shadow-lg border border-purple-100 overflow-hidden">
         {/* Header */}
         <div className="bg-gradient-to-r from-violet-500 to-purple-500 px-5 py-3 flex items-center justify-between">
-          <h3 className="text-white font-extrabold text-base">🎰 Хэн хийх вэ?</h3>
-          <span className="text-white/80 text-xs">Санамсаргүй сонгогч</span>
+          <h3 className="text-white font-extrabold text-base">🎰 Хүрд эргүүлэх</h3>
+          <span className="text-white/80 text-xs"></span>
         </div>
 
         <div className="p-5 flex flex-col items-center gap-4 relative min-h-[160px]">
